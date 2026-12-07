@@ -7,7 +7,7 @@ const page = () => {
             <Banner
                 title="Services"
                 description="From seasoning and sawing to joinery and finger jointing, we offer complete timber solutions under one roof."
-                image="/about/banner.jpg"
+                image="/home/bannernew.jpeg"
                 imageAlt="Autumn forest path with stacked logs"
             />
             <Services />

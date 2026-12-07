@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 type Product = {
     name: string;
@@ -90,6 +91,61 @@ const categories: Category[] = [
 const Products = () => {
     const [selectedProduct, setSelectedProduct] = useState<ProductSelection | null>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const sectionRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                gsap.from("[data-products-head]", {
+                    y: 24,
+                    opacity: 0,
+                    duration: 0.75,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 84%",
+                        once: true,
+                    },
+                });
+
+                gsap.utils.toArray<HTMLElement>("[data-products-category-head]").forEach((heading) => {
+                    gsap.from(heading, {
+                        y: 22,
+                        opacity: 0,
+                        duration: 0.7,
+                        ease: "power3.out",
+                        clearProps: "transform",
+                        scrollTrigger: {
+                            trigger: heading,
+                            start: "top 86%",
+                            once: true,
+                        },
+                    });
+                });
+
+                gsap.set("[data-product-card]", { y: 30, opacity: 0 });
+                ScrollTrigger.batch("[data-product-card]", {
+                    start: "top 88%",
+                    once: true,
+                    onEnter: (batch) => {
+                        gsap.to(batch, {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.7,
+                            stagger: 0.08,
+                            ease: "power3.out",
+                            clearProps: "transform",
+                        });
+                    },
+                });
+            });
+        },
+        { scope: sectionRef }
+    );
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -102,13 +158,13 @@ const Products = () => {
     }, [selectedProduct]);
 
     return (
-        <section className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
+        <section ref={sectionRef} className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
             <div className="mx-auto max-w-[1500px] px-4 max-md:px-0">
                 {/* Header */}
-                <p className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
+                <p data-products-head className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
                     Our Products
                 </p>
-                <h2 className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px] max-md:text-[30px] max-md:leading-[1.15]">
+                <h2 data-products-head className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px] max-md:text-[30px] max-md:leading-[1.15]">
                     Quality timber for every project
                 </h2>
 
@@ -117,7 +173,7 @@ const Products = () => {
                     {categories.map((category) => (
                         <div key={category.title}>
                             {/* Category heading */}
-                            <div className="flex items-end gap-4">
+                            <div data-products-category-head className="flex items-end gap-4">
                                 <div className="pb-1">
                                     <h3 className="text-[32px] font-heading leading-tight tracking-tighter text-black max-md:text-[26px]">
                                         {category.title}
@@ -133,6 +189,7 @@ const Products = () => {
                                 {category.products.map((product) => (
                                     <article
                                         key={`${category.title}-${product.name}`}
+                                        data-product-card
                                         className="overflow-hidden rounded-xl bg-white p-4 sm:p-5 max-sm:p-3"
                                     >
                                         <button

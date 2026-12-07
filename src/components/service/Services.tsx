@@ -1,19 +1,64 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { services } from "@/data/services";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const Services = () => {
+    const sectionRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                gsap.from("[data-services-head]", {
+                    y: 24,
+                    opacity: 0,
+                    duration: 0.75,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 82%",
+                        once: true,
+                    },
+                });
+
+                gsap.set("[data-service-card]", { y: 36, opacity: 0 });
+                ScrollTrigger.batch("[data-service-card]", {
+                    start: "top 86%",
+                    once: true,
+                    onEnter: (batch) => {
+                        gsap.to(batch, {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.8,
+                            stagger: 0.12,
+                            ease: "power3.out",
+                            clearProps: "transform",
+                        });
+                    },
+                });
+            });
+        },
+        { scope: sectionRef }
+    );
+
     return (
-        <section className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
+        <section ref={sectionRef} className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
             <div className="mx-auto max-w-[1500px] px-4 max-md:px-0">
                 {/* Header */}
-                <p className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
+                <p data-services-head className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
                     What We Do
                 </p>
-                <h2 className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px] max-md:text-[30px] max-md:leading-[1.15]">
+                <h2 data-services-head className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px] max-md:text-[30px] max-md:leading-[1.15]">
                     Responsible forestry &amp; quality timber
                 </h2>
-                <p className="mt-3 max-w-[690px] text-base leading-[22px] text-[#7a7a7a] font-sans">
+                <p data-services-head className="mt-3 max-w-[690px] text-base leading-[22px] text-[#7a7a7a] font-sans">
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                     Pellentesque euismod scelerisque facilisis. Nullam et porttitor
                     urna. Quisque placerat nulla vitae orci vehicula laoreet.
@@ -24,6 +69,7 @@ const Services = () => {
                     {services.map((service) => (
                         <article
                             key={service.number}
+                            data-service-card
                             className="relative flex flex-col overflow-hidden rounded-xl bg-white px-8 pb-8 pt-8 max-md:px-5 max-md:pb-6 max-md:pt-6"
                         >
                             {/* Icon tab */}

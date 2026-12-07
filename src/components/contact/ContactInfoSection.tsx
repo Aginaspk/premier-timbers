@@ -1,7 +1,11 @@
 // components/ContactInfoSection.tsx
+"use client";
+
+import { useRef } from "react";
 import { FaPhoneAlt, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { FaCircleCheck, FaEnvelope } from "react-icons/fa6";
 import type { IconType } from "react-icons";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 type InfoCard = {
     title: string;
@@ -58,19 +62,58 @@ const cards: InfoCard[] = [
 ];
 
 const ContactInfoSection = () => {
+    const sectionRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                gsap.from("[data-contact-head]", {
+                    y: 20,
+                    opacity: 0,
+                    duration: 0.7,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 85%",
+                        once: true,
+                    },
+                });
+
+                gsap.from("[data-contact-card]", {
+                    y: 34,
+                    opacity: 0,
+                    duration: 0.75,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: "[data-contact-grid]",
+                        start: "top 84%",
+                        once: true,
+                    },
+                });
+            });
+        },
+        { scope: sectionRef }
+    );
+
     return (
-        <section className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
+        <section ref={sectionRef} className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
             <div className="mx-auto max-w-[1500px] px-4 max-md:px-0">
                 {/* Header */}
-                <p className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
+                <p data-contact-head className="text-[18px] font-heading uppercase tracking-wide text-[#384B38] max-md:text-sm">
                     Contact Us
                 </p>
 
                 {/* Cards */}
-                <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4 max-md:mt-6">
+                <div data-contact-grid className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4 max-md:mt-6">
                     {cards.map(({ title, subtitle, icon: Icon, items }, index) => (
                         <article
                             key={title}
+                            data-contact-card
                             className="relative flex flex-col overflow-hidden rounded-xl bg-white px-8 pb-8 pt-8 max-md:px-5 max-md:pb-6 max-md:pt-6"
                         >
                             {/* Icon tab */}

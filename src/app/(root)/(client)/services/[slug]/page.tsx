@@ -46,7 +46,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
             <Banner
                 title={service.detailTitle}
                 description={service.subtitle}
-                image="/about/banner.jpg"
+                image="/home/bannernew.jpeg"
                 imageAlt="Autumn forest path with stacked logs"
             />
             <ServiceDetail service={service} />

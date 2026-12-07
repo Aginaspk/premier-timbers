@@ -7,7 +7,7 @@ const page = () => {
             <Banner
                 title="Products"
                 description="Explore our wide range of local and imported timbers, seasoned and ready for homes, businesses and industry."
-                image="/about/banner.jpg"
+                image="/home/bannernew.jpeg"
                 imageAlt="Autumn forest path with stacked logs"
             />
             <ProductsSection />

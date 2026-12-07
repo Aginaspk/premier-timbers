@@ -10,7 +10,7 @@ const page = () => {
             <Banner
                 title="About Us"
                 description="Premier Timbers is your trusted source for quality timber, expert craftsmanship and dependable service."
-                image="/about/banner.jpg"
+                image="/home/bannernew.jpeg"
                 imageAlt="Autumn forest path with stacked logs"
             />
             <AboutSection isPadding={false} />

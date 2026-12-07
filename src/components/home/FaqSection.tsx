@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown, ArrowUp } from "lucide-react";
 import { FaPlay } from "react-icons/fa";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 type Faq = { question: string; answer: string };
 
@@ -52,7 +53,7 @@ function FaqColumn({ items, defaultOpen }: { items: Faq[]; defaultOpen: number }
             {items.map((item, i) => {
                 const isOpen = open === i;
                 return (
-                    <div key={item.question} className="border-b border-white/80">
+                    <div key={item.question} data-faq-item className="border-b border-white/80">
                         <button
                             type="button"
                             onClick={() => setOpen(isOpen ? null : i)}
@@ -85,14 +86,53 @@ function FaqColumn({ items, defaultOpen }: { items: Faq[]; defaultOpen: number }
 }
 
 export default function FaqSection() {
+    const sectionRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                gsap.from("[data-faq-video]", {
+                    y: 32,
+                    scale: 0.98,
+                    opacity: 0,
+                    duration: 0.85,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: "[data-faq-video]",
+                        start: "top 85%",
+                        once: true,
+                    },
+                });
+
+                gsap.from("[data-faq-item]", {
+                    y: 22,
+                    opacity: 0,
+                    duration: 0.65,
+                    stagger: 0.08,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: "[data-faq-grid]",
+                        start: "top 85%",
+                        once: true,
+                    },
+                });
+            });
+        },
+        { scope: sectionRef }
+    );
+
     return (
-        <section className="relative bg-white mt-20 max-md:mt-12">
+        <section ref={sectionRef} className="relative bg-white mt-20 max-md:mt-12">
             {/* Green background starts partway down the video */}
             <div className="absolute inset-x-0 bottom-0 top-[150px] bg-[#384B38] max-md:top-[110px]" />
 
             <div className="relative mx-auto max-w-[1500px] px-5 py-2 sm:px-10">
                 {/* Video banner */}
-                <div className="relative aspect-[1200/342] min-h-[200px] w-full overflow-hidden rounded-xl max-md:min-h-[220px]">
+                <div data-faq-video className="relative aspect-[1200/342] min-h-[200px] w-full overflow-hidden rounded-xl max-md:min-h-[220px]">
                     <Image
                         src="/home/vid.jpg"
                         alt="Autumn forest path with stacked logs"
@@ -111,7 +151,7 @@ export default function FaqSection() {
                 </div>
 
                 {/* FAQ columns */}
-                <div className="mt-20 grid gap-x-10 pb-16 md:grid-cols-2 max-md:mt-10 max-md:pb-10">
+                <div data-faq-grid className="mt-20 grid gap-x-10 pb-16 md:grid-cols-2 max-md:mt-10 max-md:pb-10">
                     <FaqColumn items={leftFaqs} defaultOpen={2} />
                     <FaqColumn items={rightFaqs} defaultOpen={0} />
                 </div>

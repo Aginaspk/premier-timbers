@@ -1,9 +1,9 @@
-// components/Gallery.tsx
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 type GalleryItem = {
     src: string; // full path inside /public, any extension (.jpg, .webp, .png)
@@ -11,6 +11,10 @@ type GalleryItem = {
 };
 
 const items: GalleryItem[] = [
+    { src: "/gallery/g10.jpeg", alt: "Premier Timbers" },
+    { src: "/gallery/g11.jpeg", alt: "Premier Timbers" },
+    { src: "/gallery/g12.jpeg", alt: "Premier Timbers" },
+    { src: "/gallery/g13.jpeg", alt: "Premier Timbers" },
     { src: "/gallery/g1.jpg", alt: "2 Side Plainer" },
     { src: "/gallery/g2.jpg", alt: "4 Side Plainer" },
     { src: "/gallery/g3.jpg", alt: "Finger Joint Cutter" },
@@ -24,6 +28,47 @@ const items: GalleryItem[] = [
 
 const Gallery = () => {
     const [lightbox, setLightbox] = useState<number | null>(null);
+    const sectionRef = useRef<HTMLElement>(null);
+
+    useGSAP(
+        () => {
+            const mm = gsap.matchMedia();
+
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
+                gsap.from("[data-gallery-head]", {
+                    y: 24,
+                    opacity: 0,
+                    duration: 0.75,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 84%",
+                        once: true,
+                    },
+                });
+
+                gsap.set("[data-gallery-item]", { y: 34, scale: 0.96, opacity: 0 });
+                ScrollTrigger.batch("[data-gallery-item]", {
+                    start: "top 86%",
+                    once: true,
+                    onEnter: (batch) => {
+                        gsap.to(batch, {
+                            y: 0,
+                            scale: 1,
+                            opacity: 1,
+                            duration: 0.75,
+                            stagger: 0.1,
+                            ease: "power3.out",
+                            clearProps: "transform",
+                        });
+                    },
+                });
+            });
+        },
+        { scope: sectionRef }
+    );
 
     const close = useCallback(() => setLightbox(null), []);
 
@@ -58,13 +103,13 @@ const Gallery = () => {
     const current = lightbox !== null ? items[lightbox] : null;
 
     return (
-        <section className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
+        <section ref={sectionRef} className="bg-[#F5FAF6] px-4 py-10 sm:px-6 lg:px-8 mt-10">
             <div className="mx-auto max-w-[1500px] px-4">
                 {/* Header */}
-                <p className="text-[18px] font-heading uppercase tracking-wide text-[#384B38]">
+                <p data-gallery-head className="text-[18px] font-heading uppercase tracking-wide text-[#384B38]">
                     Our Gallery
                 </p>
-                <h2 className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px]">
+                <h2 data-gallery-head className="mt-2 text-4xl font-heading leading-tight tracking-tight text-black sm:text-5xl lg:text-[50px]">
                     A closer look at our work
                 </h2>
 
@@ -74,6 +119,7 @@ const Gallery = () => {
                         <button
                             key={item.src}
                             type="button"
+                            data-gallery-item
                             onClick={() => setLightbox(index)}
                             aria-label={`View ${item.alt}`}
                             className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-neutral-200"

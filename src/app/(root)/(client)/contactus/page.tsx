@@ -9,7 +9,7 @@ const page = () => {
             <Banner
                 title="Contact Us"
                 description="Have a question or need a quote? Get in touch with our team and we’ll be happy to help."
-                image="/about/banner.jpg"
+                image="/home/bannernew.jpeg"
                 imageAlt="Autumn forest path with stacked logs"
             />
             <ContactInfoSection />
